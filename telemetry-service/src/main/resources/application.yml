@@ -1,0 +1,75 @@
+spring:
+  application:
+    name: apple-telemetry-service
+  
+  # Server configuration
+  server:
+    port: 8080
+    servlet:
+      context-path: /
+    error:
+      include-message: always
+      include-binding-errors: always
+      include-stacktrace: never  # Never expose stack traces to clients
+      include-exception: false
+
+# Logging configuration
+logging:
+  level:
+    root: INFO
+    com.apple.telemetry: DEBUG
+  pattern:
+    # Structured logging with trace_id
+    console: "%d{yyyy-MM-dd HH:mm:ss.SSS} [%thread] %-5level %logger{36} [trace_id=%X{trace_id}] - %msg%n"
+  file:
+    name: logs/telemetry-service.log
+    max-size: 10MB
+    max-history: 30
+
+# Application-specific configuration
+telemetry:
+  storage:
+    # File-based storage for Phase 2
+    path: ./data/telemetry-storage
+    failed-path: ./data/telemetry-failed
+  validation:
+    cpu-usage-min: 0.0
+    cpu-usage-max: 100.0
+    memory-min: 0.0
+    latency-min: 0.0
+    battery-delta-max: 10000.0
+
+# Analytics configuration (Python integration)
+analytics:
+  python:
+    # Python executable (defaults to system python3)
+    executable: python3
+    # Path to analytics script (relative to project root)
+    script:
+      path: python/demo_analytics.py
+  # Input path for telemetry data to process
+  input:
+    path: data/telemetry
+  # Output path for computed features (Python's feature store)
+  features:
+    output: python/data/features
+  # Subprocess execution timeout
+  execution:
+    timeout:
+      seconds: 300
+
+# ML configuration (Phase 4)
+ml:
+  python:
+    # Python executable for ML inference
+    executable: python3
+  # Inference script
+  inference:
+    script: python/run_inference.py
+  # Model registry directory
+  model:
+    registry:
+      dir: python/models
+  # Inference timeout (can be longer than analytics)
+  timeout:
+    seconds: 600

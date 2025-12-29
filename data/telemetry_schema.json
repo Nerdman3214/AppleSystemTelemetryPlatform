@@ -1,0 +1,129 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Telemetry Record Schema",
+  "description": "Schema for system telemetry data collected by the Apple System Telemetry Platform",
+  "type": "object",
+  "required": [
+    "trace_id",
+    "timestamp",
+    "source",
+    "cpu_usage",
+    "memory_mb",
+    "latency_ms",
+    "battery_delta",
+    "status"
+  ],
+  "properties": {
+    "trace_id": {
+      "type": "string",
+      "format": "uuid",
+      "description": "Unique identifier for request tracing and correlation across services",
+      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+      "examples": ["7b2c9e4a-3f1d-4c8b-a9e2-8d7f6b5a4c3d"]
+    },
+    "timestamp": {
+      "type": "string",
+      "format": "date-time",
+      "description": "ISO-8601 timestamp when the metric was collected",
+      "examples": ["2025-03-05T19:12:44.123Z"]
+    },
+    "source": {
+      "type": "string",
+      "enum": [
+        "PERFORMANCE_PROBE_CPP",
+        "TELEMETRY_SERVICE_JAVA",
+        "ANALYTICS_ENGINE_PYTHON",
+        "EXTERNAL_SIMULATOR"
+      ],
+      "description": "Component that generated the telemetry metric"
+    },
+    "cpu_usage": {
+      "type": "number",
+      "minimum": 0.0,
+      "maximum": 100.0,
+      "description": "CPU utilization as a percentage (0.0 to 100.0)",
+      "examples": [45.2, 78.9, 12.3]
+    },
+    "memory_mb": {
+      "type": "number",
+      "minimum": 0.0,
+      "description": "Memory consumption in megabytes",
+      "examples": [1024.5, 512.0, 2048.75]
+    },
+    "latency_ms": {
+      "type": "number",
+      "minimum": 0.0,
+      "description": "Operation latency in milliseconds",
+      "examples": [23.4, 156.7, 5.2]
+    },
+    "battery_delta": {
+      "type": "number",
+      "description": "Estimated battery drain in milliamp-hours (mAh). Can be negative for charging.",
+      "examples": [0.8, 1.2, -0.5]
+    },
+    "status": {
+      "type": "string",
+      "enum": ["OK", "WARNING", "ERROR", "CRITICAL"],
+      "description": "Health status of the system at time of measurement"
+    },
+    "error_code": {
+      "type": "string",
+      "description": "Optional error code if status is not OK. Machine-readable error identifier.",
+      "examples": ["MEMORY_PRESSURE", "CPU_THROTTLING", "THERMAL_EVENT"]
+    },
+    "metadata": {
+      "type": "object",
+      "description": "Additional context as key-value pairs for extensibility",
+      "additionalProperties": true,
+      "examples": [
+        {
+          "device_model": "MacBook Pro 16",
+          "os_version": "macOS 14.2",
+          "process_name": "Safari"
+        }
+      ]
+    }
+  },
+  "additionalProperties": false,
+  "examples": [
+    {
+      "trace_id": "7b2c9e4a-3f1d-4c8b-a9e2-8d7f6b5a4c3d",
+      "timestamp": "2025-03-05T19:12:44.123Z",
+      "source": "PERFORMANCE_PROBE_CPP",
+      "cpu_usage": 45.2,
+      "memory_mb": 1024.5,
+      "latency_ms": 23.4,
+      "battery_delta": 0.8,
+      "status": "OK"
+    },
+    {
+      "trace_id": "a1b2c3d4-e5f6-4789-a0b1-c2d3e4f5a6b7",
+      "timestamp": "2025-03-05T19:12:45.456Z",
+      "source": "PERFORMANCE_PROBE_CPP",
+      "cpu_usage": 92.3,
+      "memory_mb": 3072.8,
+      "latency_ms": 487.2,
+      "battery_delta": 2.4,
+      "status": "WARNING",
+      "error_code": "CPU_THROTTLING",
+      "metadata": {
+        "thermal_state": "nominal",
+        "active_cores": 8
+      }
+    },
+    {
+      "trace_id": "f9e8d7c6-b5a4-4321-9876-543210fedcba",
+      "timestamp": "2025-03-05T19:12:46.789Z",
+      "source": "PERFORMANCE_PROBE_CPP",
+      "cpu_usage": 12.1,
+      "memory_mb": 512.3,
+      "latency_ms": 8.9,
+      "battery_delta": 0.3,
+      "status": "OK",
+      "metadata": {
+        "background_tasks": 3,
+        "network_status": "wifi"
+      }
+    }
+  ]
+}
